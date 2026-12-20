@@ -1,0 +1,9 @@
+.git/
+.gitignore
+.agents/
+tests/
+*.md
+!README.md
+.env*
+tsconfig.tsbuildinfo
+.next/cache/

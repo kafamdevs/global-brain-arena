@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player brain passport, Elo rating, streaks, category stats, daily history, and recent matches.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "countryCode": { "type": "string" },
+        "elo": { "type": "number" },
+        "streak": { "type": "number" },
+        "bestStreak": { "type": "number" },
+        "gamesPlayed": { "type": "number" },
+        "wins": { "type": "number" },
+        "badges": { "type": "array", "items": { "type": "string" } },
+        "categoryStats": { "type": "object" },
+        "dailyHistory": { "type": "object" },
+        "recentMatches": { "type": "array", "items": { "type": "object" } }
+      },
+      "required": ["name", "countryCode", "elo", "streak", "bestStreak", "gamesPlayed", "wins", "badges", "categoryStats"]
+    },
+    "CountryStats": {
+      "title": "CountryStats",
+      "description": "Global country standings entry including raw Elo, games played, accuracy, trophies, and head-to-head records.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "isoNumeric": { "type": "string" },
+        "name": { "type": "string" },
+        "flag": { "type": "string" },
+        "region": { "type": "string" },
+        "rawElo": { "type": "number" },
+        "games": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "topCategory": { "type": "string" },
+        "seasonTrophies": { "type": "number" },
+        "h2h": { "type": "object" }
+      },
+      "required": ["code", "isoNumeric", "name", "flag", "region", "rawElo", "games", "accuracy"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Immutable 1v1 duel match record owned by a player.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "opponentName": { "type": "string" },
+        "opponentCountry": { "type": "string" },
+        "myScore": { "type": "number" },
+        "oppScore": { "type": "number" },
+        "result": { "type": "string", "enum": ["win", "loss", "draw"] },
+        "mode": { "type": "string" },
+        "eloDelta": { "type": "number" },
+        "playedAt": { "type": "string" }
+      },
+      "required": ["id", "ownerId", "opponentName", "opponentCountry", "myScore", "oppScore", "result", "mode", "eloDelta", "playedAt"]
+    },
+    "DailyEntry": {
+      "title": "DailyEntry",
+      "description": "Daily Global Challenge completion entry for a given YYYY-MM-DD seed and user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "dateStr": { "type": "string" },
+        "score": { "type": "number" },
+        "grid": { "type": "array", "items": { "type": "string", "enum": ["hit", "miss"] } },
+        "countryCode": { "type": "string" },
+        "completedAt": { "type": "string" }
+      },
+      "required": ["uid", "dateStr", "score", "grid", "countryCode", "completedAt"]
+    },
+    "PartyRoom": {
+      "title": "PartyRoom",
+      "description": "Live Party & Streamer lobby state synchronized across participants.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string" },
+        "hostId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "category": { "type": "string" },
+        "status": { "type": "string", "enum": ["waiting", "started"] },
+        "players": { "type": "array", "items": { "type": "object" } },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["roomCode", "hostId", "hostName", "category", "status", "players", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile and brain passport."
+    },
+    "/countries/{code}": {
+      "schema": { "$ref": "#/entities/CountryStats" },
+      "description": "Publicly readable global country standings with bounded authenticated updates."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Immutable 1v1 match history documents."
+    },
+    "/daily/{dateStr}/entries/{uid}": {
+      "schema": { "$ref": "#/entities/DailyEntry" },
+      "description": "Owner-scoped daily challenge completion records keyed by YYYY-MM-DD."
+    },
+    "/partyRooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/PartyRoom" },
+      "description": "Live party & streamer lobbies."
+    }
+  }
+}

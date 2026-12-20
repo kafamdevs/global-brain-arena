@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js build output
+.next/
+out/
+build/
+
+# Environment & secrets
+.env*
+
+# TypeScript & caches
+*.tsbuildinfo
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Internal agent/test artifacts
+.agents/
+tests/e2e/__pycache__/
+tests/e2e/screenshots/
